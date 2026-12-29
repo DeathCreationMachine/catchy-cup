@@ -14,9 +14,6 @@ packages:
   GoogleMobileAds:
     url: https://github.com/googleads/swift-package-manager-google-mobile-ads
     from: 12.0.0
-  UserMessagingPlatform:
-    url: https://github.com/googleads/swift-package-manager-google-user-messaging-platform
-    from: 3.0.0
   PostHog:
     url: https://github.com/PostHog/posthog-ios
     from: 3.0.0
@@ -53,8 +50,6 @@ targets:
         product: RevenueCat
       - package: GoogleMobileAds
         product: GoogleMobileAds
-      - package: UserMessagingPlatform
-        product: UserMessagingPlatform
       - package: PostHog
         product: PostHog
       - sdk: GameKit.framework

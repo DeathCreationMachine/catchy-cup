@@ -2,9 +2,9 @@ import SwiftUI
 import CatchyCore
 
 enum Links {
-    static let privacy = URL(string: "https://deathcreationmachine.github.io/CatchyCup/privacy.html")!
-    static let terms = URL(string: "https://deathcreationmachine.github.io/CatchyCup/terms.html")!
-    static let support = URL(string: "https://deathcreationmachine.github.io/CatchyCup/support.html")!
+    static let privacy = URL(string: "https://deathcreationmachine.github.io/catchy-cup/privacy.html")!
+    static let terms = URL(string: "https://deathcreationmachine.github.io/catchy-cup/terms.html")!
+    static let support = URL(string: "https://deathcreationmachine.github.io/catchy-cup/support.html")!
     static let mail = URL(string: "mailto:squidsaifsupport@gmail.com?subject=Catchy%20Cup")!
 }
 
