@@ -83,6 +83,12 @@ jobs:
           curl -fsSL -o "$RUNNER_TEMP/xcodegen.zip" https://github.com/yonaskolb/XcodeGen/releases/download/2.44.1/xcodegen.zip
           unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP/xcodegen"
           "$RUNNER_TEMP/xcodegen/xcodegen/bin/xcodegen" generate
+          for i in 1 2 3; do
+            rm -rf ~/Library/Caches/org.swift.swiftpm "$HOME/Library/org.swift.swiftpm" || true
+            if xcodebuild -resolvePackageDependencies -project CatchyCup.xcodeproj -scheme CatchyCup -clonedSourcePackagesDirPath "$RUNNER_TEMP/spm" -scmProvider system -clonedSourcePackagesDirPath "$RUNNER_TEMP/spm" -scmProvider system; then break; fi
+            echo "SPM resolve attempt $i failed"; sleep 10
+            [ $i = 3 ] && exit 1
+          done
       - name: Write API key
         env:
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
@@ -102,7 +108,7 @@ jobs:
           set -o pipefail
           version_args=()
           if [ -n "${{ inputs.marketing_version }}" ]; then version_args=(MARKETING_VERSION="${{ inputs.marketing_version }}"); fi
-          xcodebuild archive -project CatchyCup.xcodeproj -scheme CatchyCup -configuration Release \
+          xcodebuild archive -project CatchyCup.xcodeproj -scheme CatchyCup -clonedSourcePackagesDirPath "$RUNNER_TEMP/spm" -scmProvider system -configuration Release \
             -destination "generic/platform=iOS" -archivePath "$RUNNER_TEMP/CatchyCup.xcarchive" \
             DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CODE_SIGN_STYLE=Manual \
             CODE_SIGN_IDENTITY="Apple Distribution" \

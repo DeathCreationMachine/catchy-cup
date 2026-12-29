@@ -50,6 +50,12 @@ jobs:
           curl -fsSL -o "$RUNNER_TEMP/xcodegen.zip" https://github.com/yonaskolb/XcodeGen/releases/download/2.44.1/xcodegen.zip
           unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP/xcodegen"
           "$RUNNER_TEMP/xcodegen/xcodegen/bin/xcodegen" generate
+          for i in 1 2 3; do
+            rm -rf ~/Library/Caches/org.swift.swiftpm "$HOME/Library/org.swift.swiftpm" || true
+            if xcodebuild -resolvePackageDependencies -project CatchyCup.xcodeproj -scheme CatchyCup -clonedSourcePackagesDirPath "$RUNNER_TEMP/spm" -scmProvider system -clonedSourcePackagesDirPath "$RUNNER_TEMP/spm" -scmProvider system; then break; fi
+            echo "SPM resolve attempt $i failed"; sleep 10
+            [ $i = 3 ] && exit 1
+          done
       - name: Build and capture screenshots
         run: |
           set -o pipefail
@@ -59,7 +65,7 @@ jobs:
           xcrun simctl boot "$UDID" || true
           xcrun simctl bootstatus "$UDID" -b
           xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
-          xcodebuild test -project CatchyCup.xcodeproj -scheme CatchyCup -destination "platform=iOS Simulator,id=$UDID" \
+          xcodebuild test -project CatchyCup.xcodeproj -scheme CatchyCup -clonedSourcePackagesDirPath "$RUNNER_TEMP/spm" -scmProvider system -destination "platform=iOS Simulator,id=$UDID" \
             -resultBundlePath qa.xcresult CODE_SIGNING_ALLOWED=NO 2>&1 | tee test.log | grep -E "error:|warning: .*CatchyCup|Test Case|TEST (SUCCEEDED|FAILED)" || true
       - name: Extract screenshots
         if: always()
