@@ -52,7 +52,7 @@ jobs:
           "$RUNNER_TEMP/xcodegen/xcodegen/bin/xcodegen" generate
           for i in 1 2 3; do
             rm -rf ~/Library/Caches/org.swift.swiftpm "$HOME/Library/org.swift.swiftpm" || true
-            if xcodebuild -resolvePackageDependencies -project CatchyCup.xcodeproj -scheme CatchyCup -clonedSourcePackagesDirPath "$RUNNER_TEMP/spm" -scmProvider system -clonedSourcePackagesDirPath "$RUNNER_TEMP/spm" -scmProvider system; then break; fi
+            if xcodebuild -resolvePackageDependencies -project CatchyCup.xcodeproj -scheme CatchyCup -clonedSourcePackagesDirPath "$RUNNER_TEMP/spm" -scmProvider system; then break; fi
             echo "SPM resolve attempt $i failed"; sleep 10
             [ $i = 3 ] && exit 1
           done
