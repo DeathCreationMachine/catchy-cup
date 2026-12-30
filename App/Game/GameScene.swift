@@ -218,7 +218,7 @@ final class GameScene: SKScene {
 
     private func clampTarget() {
         let half = 88 * s
-        target.x = min(size.width - half * 0.55, max(half * 0.55, target.x))
+        target.x = min(size.width - half * 0.9, max(half * 0.75, target.x))
         target.y = min(size.height * 0.36, max(size.height * 0.13, target.y))
     }
 
@@ -587,6 +587,9 @@ final class GameScene: SKScene {
             l.verticalAlignmentMode = .center
             node.addChild(l)
         }
+        let w = node.calculateAccumulatedFrame().width
+        let m = 14 * s
+        node.position.x = min(size.width - w / 2 - m, max(w / 2 + m, p.x))
         node.setScale(0.6)
         fxLayer.addChild(node)
         node.run(.sequence([.group([.scale(to: 1, duration: 0.12), .moveBy(x: 0, y: 60, duration: 0.7), .sequence([.wait(forDuration: 0.4), .fadeOut(withDuration: 0.3)])]), .removeFromParent()]))
