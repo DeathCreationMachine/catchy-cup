@@ -9,7 +9,7 @@ import CatchyCore
 @Observable
 final class Store {
     static let revenueCatKey = "appl_NvnrXNpzceMHLGzXJhqZrbXQbdD"
-    private(set) var products: [String: Product] = [:]
+    private(set) var products: [String: StoreKit.Product] = [:]
     var busy: String? = nil
     var message: String? = nil
     /// Applies a verified product to the profile. Returns true when something new was granted.
@@ -25,17 +25,17 @@ final class Store {
             .with(purchasesAreCompletedBy: .myApp, storeKitVersion: .storeKit2)
             .build())
         updates = Task { @MainActor in
-            for await result in Transaction.updates { await Store.handleStatic(result, store: self) }
+            for await result in StoreKit.Transaction.updates { await Store.handleStatic(result, store: self) }
         }
         Task { await loadProducts(); await refreshEntitlements() }
     }
 
-    private static func handleStatic(_ r: VerificationResult<Transaction>, store: Store) async { await store.handle(r) }
+    private static func handleStatic(_ r: StoreKit.VerificationResult<StoreKit.Transaction>, store: Store) async { await store.handle(r) }
 
     func loadProducts() async {
         guard !demo else { return }
-        if let list = try? await Product.products(for: ProductID.all) {
-            var map: [String: Product] = [:]
+        if let list = try? await StoreKit.Product.products(for: ProductID.all) {
+            var map: [String: StoreKit.Product] = [:]
             for p in list { map[p.id] = p }
             products = map
         }
@@ -76,7 +76,7 @@ final class Store {
     func refreshEntitlements() async -> Int {
         guard !demo else { return 0 }
         var n = 0
-        for await r in Transaction.currentEntitlements {
+        for await r in StoreKit.Transaction.currentEntitlements {
             if case .verified(let t) = r, t.revocationDate == nil, ProductID.nonConsumables.contains(t.productID) {
                 grant?(t.productID); n += 1
             }
@@ -84,7 +84,7 @@ final class Store {
         return n
     }
 
-    private func handle(_ r: VerificationResult<Transaction>) async {
+    private func handle(_ r: StoreKit.VerificationResult<StoreKit.Transaction>) async {
         guard case .verified(let t) = r else { return }      // never grant unverified transactions
         if t.revocationDate == nil, !handled.contains(t.id) {
             handled.insert(t.id)
